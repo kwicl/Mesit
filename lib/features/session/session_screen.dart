@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../app/timer_controller.dart';
 import '../../domain/feedback_kind.dart';
@@ -13,6 +14,7 @@ import '../../domain/habit_history.dart';
 import '../../domain/running_timer.dart';
 import '../../shared/format.dart';
 import '../../shared/habit_photo.dart';
+import '../../shared/page_scaffold.dart';
 import '../../shared/panel.dart';
 
 /// Minuteur plein écran. Quitter l'écran ne l'arrête pas.
@@ -75,7 +77,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
         ),
       ),
     );
-    if (router.canPop()) router.pop();
+    router.leave();
   }
 
   @override
@@ -83,7 +85,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
     final history = ref.watch(habitProvider(widget.habitId));
     final timer = ref.watch(timerProvider).value;
     if (history == null || timer == null || timer.habitId != widget.habitId) {
-      return Scaffold(appBar: AppBar(backgroundColor: AppColors.background));
+      return const PageScaffold(title: 'Minuteur', children: []);
     }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -100,7 +102,7 @@ class _SessionScreenState extends ConsumerState<SessionScreen> {
                   children: [
                     IconButton(
                       tooltip: 'Réduire, le minuteur continue',
-                      onPressed: () => context.pop(),
+                      onPressed: GoRouter.of(context).leave,
                       icon: const Icon(Icons.keyboard_arrow_down_rounded),
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.surface,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/coming_soon_screen.dart';
@@ -9,6 +10,8 @@ import '../features/session/session_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/tracking/tracking_screen.dart';
+import '../shared/page_scaffold.dart';
+import 'providers.dart';
 import 'shell.dart';
 
 abstract final class Routes {
@@ -21,6 +24,12 @@ abstract final class Routes {
   static String habit(String id) => '/habitude/$id';
   static String editHabit(String id) => '/habitude/$id/modifier';
   static String session(String id) => '/session/$id';
+}
+
+extension LeaveRoute on GoRouter {
+  /// Ferme la page. Ouverte par son adresse ou rechargée dans un navigateur,
+  /// elle n'a pas de page précédente : retour à Aujourd'hui.
+  void leave() => canPop() ? pop() : go(Routes.today);
 }
 
 GoRouter buildRouter() => GoRouter(
@@ -52,8 +61,15 @@ GoRouter buildRouter() => GoRouter(
     ),
     GoRoute(
       path: '/habitude/:id/modifier',
-      builder: (_, state) =>
-          HabitEditorScreen(habitId: state.pathParameters['id']),
+      builder: (_, state) => Consumer(
+        builder: (_, ref, _) {
+          // Sans l'habitude chargée, l'éditeur en créerait une nouvelle.
+          final id = state.pathParameters['id']!;
+          return ref.watch(habitProvider(id)) == null
+              ? const PageScaffold(title: 'Habitude', children: [])
+              : HabitEditorScreen(habitId: id);
+        },
+      ),
     ),
     GoRoute(
       path: '/session/:id',

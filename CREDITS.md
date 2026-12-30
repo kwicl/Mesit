@@ -50,3 +50,7 @@ Dans `assets/photos`, réduites à 960 px de large. Publiées sur Unsplash, puis
 ## Sons
 
 Les fichiers de `assets/sounds` sont des sons de synthèse originaux, créés pour Mesit.
+
+## Version web
+
+`web/sqlite3.wasm` : [sqlite3.dart](https://github.com/simolus3/sqlite3.dart), licence MIT. SQLite est dans le domaine public.

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../domain/habit.dart';
 import '../../domain/photo_library.dart';
@@ -175,7 +177,7 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
       } else {
         await repository.updateHabit(habit, rule, today);
       }
-      router.pop();
+      router.leave();
       if (_reminders.isNotEmpty &&
           !await ref.read(reminderServiceProvider).requestPermission()) {
         messenger.showSnackBar(
@@ -304,29 +306,32 @@ class _HabitEditorScreenState extends ConsumerState<HabitEditorScreen> {
         ),
         const _Label('Couleur'),
         _colors(),
-        const _Label('Rappels'),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final minute in _reminders)
-              InputChip(
-                label: Text(formatMinute(minute)),
-                deleteButtonTooltipMessage: 'Retirer ce rappel',
-                onDeleted: () => setState(
-                  () => _reminders = [
-                    for (final m in _reminders)
-                      if (m != minute) m,
-                  ],
+        // Un navigateur ne peut pas programmer de notification locale.
+        if (!kIsWeb) ...[
+          const _Label('Rappels'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final minute in _reminders)
+                InputChip(
+                  label: Text(formatMinute(minute)),
+                  deleteButtonTooltipMessage: 'Retirer ce rappel',
+                  onDeleted: () => setState(
+                    () => _reminders = [
+                      for (final m in _reminders)
+                        if (m != minute) m,
+                    ],
+                  ),
                 ),
+              ActionChip(
+                avatar: const Icon(Icons.add_alarm_rounded),
+                label: const Text('Ajouter un rappel'),
+                onPressed: _addReminder,
               ),
-            ActionChip(
-              avatar: const Icon(Icons.add_alarm_rounded),
-              label: const Text('Ajouter un rappel'),
-              onPressed: _addReminder,
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
         const _Label('Note'),
         TextField(
           controller: _note,

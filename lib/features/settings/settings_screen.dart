@@ -18,8 +18,9 @@ class SettingsScreen extends ConsumerWidget {
     final preferences = ref.watch(preferencesProvider);
     final notifier = ref.read(preferencesProvider.notifier);
     final mobile =
-        defaultTargetPlatform == TargetPlatform.iOS ||
-        defaultTargetPlatform == TargetPlatform.android;
+        !kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.android);
     void preview() =>
         ref.read(feedbackServiceProvider).play(FeedbackKind.validate).ignore();
     return SafeArea(

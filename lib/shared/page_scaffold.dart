@@ -1,5 +1,7 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/router.dart';
 import '../app/theme.dart';
 
 /// Page secondaire : barre de titre et contenu centré sur grand écran.
@@ -24,6 +26,7 @@ class PageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: BackButton(onPressed: GoRouter.of(context).leave),
       title: Text(title, style: Theme.of(context).textTheme.titleLarge),
       backgroundColor: AppColors.background,
       surfaceTintColor: Colors.transparent,

@@ -75,6 +75,40 @@ void main() {
     await closeApp(tester);
   });
 
+  testWidgets('page ouverte par son adresse : retour et enregistrement', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, const Size(430, 1600));
+    final router = app.container.read(routerProvider);
+    int count() => app.container.read(historiesProvider).requireValue.length;
+    final before = count();
+
+    router.go(Routes.editHabit('reading'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Lire le soir');
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    expect(count(), before);
+    expect(find.text('Lire le soir'), findsOneWidget);
+
+    for (final route in [
+      Routes.newHabit,
+      Routes.habit('gym'),
+      Routes.session('gym'),
+    ]) {
+      router.go(route);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('À faire maintenant'), findsOneWidget);
+    }
+
+    router.go(Routes.editHabit('inconnue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enregistrer'), findsNothing);
+    await closeApp(tester);
+  });
+
   testWidgets('modifier la cible garde les jours passés', (tester) async {
     final app = await pumpApp(tester, const Size(430, 1600));
     final today = app.container.read(todayProvider);

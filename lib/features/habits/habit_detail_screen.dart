@@ -148,11 +148,11 @@ class _HabitMenu extends ConsumerWidget {
           switch (action) {
             case _MenuAction.archive:
               await repository.setArchived(habit.id, true);
-              router.pop();
+              router.leave();
             case _MenuAction.delete:
               if (!await confirmDeletion(context, habit.name)) return;
               await repository.deleteHabit(habit.id);
-              router.pop();
+              router.leave();
           }
         },
         itemBuilder: (_) => const [

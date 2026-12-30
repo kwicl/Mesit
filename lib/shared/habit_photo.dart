@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/providers.dart';
 import '../domain/habit.dart';
+import '../services/photo_store.dart';
 
 /// Photo personnelle de l'habitude, sinon celle de la bibliothèque.
 class HabitPhoto extends ConsumerWidget {
@@ -27,7 +28,8 @@ class HabitPhoto extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final file = customFile;
-    final folder = file == null
+    final inline = file != null && PhotoStore.isInline(file);
+    final folder = file == null || inline
         ? null
         : ref.watch(photoDirectoryProvider).value;
     final fallback = ClipRect(
@@ -45,7 +47,9 @@ class HabitPhoto extends ConsumerWidget {
           final width =
               (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
                   .round();
-          final ImageProvider source = file != null && folder != null
+          final ImageProvider source = inline
+              ? NetworkImage(file)
+              : file != null && folder != null
               ? FileImage(File('${folder.path}/$file'))
               : AssetImage('assets/photos/$photoKey.jpg');
           return Image(
