@@ -1,0 +1,104 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/preferences.dart';
+import '../../app/providers.dart';
+import '../../app/router.dart';
+import '../../domain/feedback_kind.dart';
+import '../../shared/panel.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final preferences = ref.watch(preferencesProvider);
+    final notifier = ref.read(preferencesProvider.notifier);
+    final mobile =
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    void preview() =>
+        ref.read(feedbackServiceProvider).play(FeedbackKind.validate).ignore();
+    return SafeArea(
+      bottom: false,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+            children: [
+              Text('Réglages', style: text.headlineMedium),
+              const SizedBox(height: 16),
+              Panel(
+                onTap: () => context.push(Routes.manageHabits),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Mes habitudes', style: text.titleMedium),
+                          Text('Ordre et archives', style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Panel(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Column(
+                  children: [
+                    SwitchListTile(
+                      title: Text('Sons', style: text.titleMedium),
+                      value: preferences.sounds,
+                      onChanged: (value) async {
+                        await notifier.save(
+                          preferences.copyWith(sounds: value),
+                        );
+                        if (value) preview();
+                      },
+                    ),
+                    ListTile(
+                      enabled: preferences.sounds,
+                      title: Text('Volume', style: text.titleMedium),
+                      subtitle: Slider(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        value: preferences.volume,
+                        divisions: 10,
+                        label: '${(preferences.volume * 100).round()} %',
+                        onChanged: preferences.sounds
+                            ? (value) => notifier.save(
+                                preferences.copyWith(volume: value),
+                              )
+                            : null,
+                        onChangeEnd: (_) => preview(),
+                      ),
+                    ),
+                    if (mobile)
+                      SwitchListTile(
+                        title: Text('Vibrations', style: text.titleMedium),
+                        value: preferences.haptics,
+                        onChanged: (value) async {
+                          await notifier.save(
+                            preferences.copyWith(haptics: value),
+                          );
+                          if (value) preview();
+                        },
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
