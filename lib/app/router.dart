@@ -7,6 +7,7 @@ import '../features/habits/habit_detail_screen.dart';
 import '../features/habits/habit_editor_screen.dart';
 import '../features/habits/manage_habits_screen.dart';
 import '../features/session/session_screen.dart';
+import '../features/settings/account_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/tracking/tracking_screen.dart';
@@ -20,6 +21,7 @@ abstract final class Routes {
   static const tracking = '/suivi';
   static const settings = '/reglages';
   static const manageHabits = '/reglages/habitudes';
+  static const account = '/reglages/compte';
   static const newHabit = '/nouvelle-habitude';
   static String habit(String id) => '/habitude/$id';
   static String editHabit(String id) => '/habitude/$id/modifier';
@@ -50,6 +52,7 @@ GoRouter buildRouter() => GoRouter(
       path: Routes.manageHabits,
       builder: (_, _) => const ManageHabitsScreen(),
     ),
+    GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
     GoRoute(
       path: Routes.newHabit,
       builder: (_, _) => const HabitEditorScreen(),

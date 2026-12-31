@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'providers.dart';
 import 'router.dart';
+import 'sync_controller.dart';
 import 'theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -18,6 +19,8 @@ class MesitApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(reminderSyncProvider);
+    // Active la synchronisation sans reconstruire l'app à chaque étape.
+    ref.listen(syncProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Mesit',
       debugShowCheckedModeBanner: false,

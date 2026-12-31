@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F3F6F5",
-    "theme_color": "#0B6B4C",
+    "theme_color": "#F3F6F5",
     "description": "Suivi des habitudes quotidiennes",
     "prefer_related_applications": false,
     "icons": [

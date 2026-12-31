@@ -58,7 +58,10 @@ class HabitPhoto extends ConsumerWidget {
             width: double.infinity,
             height: double.infinity,
             gaplessPlayback: true,
-            errorBuilder: (_, _, _) => fallback,
+            // Le fichier d'une photo personnelle peut manquer sur cet appareil.
+            errorBuilder: (_, _, _) => file == null
+                ? fallback
+                : HabitPhoto.of(photoKey: photoKey, accentColor: accentColor),
           );
         },
       ),

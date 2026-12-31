@@ -14,4 +14,6 @@ fi
 
 flutter pub get
 dart compile js -O2 --no-source-maps -o web/drift_worker.js tool/drift_worker.dart
-flutter build web --release --no-web-resources-cdn
+flutter build web --release --no-web-resources-cdn \
+  --dart-define=SUPABASE_URL="${SUPABASE_URL:-}" \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY="${SUPABASE_PUBLISHABLE_KEY:-}"

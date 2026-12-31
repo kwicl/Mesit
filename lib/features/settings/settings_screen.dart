@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/preferences.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../app/sync_controller.dart';
 import '../../domain/feedback_kind.dart';
 import '../../shared/panel.dart';
+import 'account_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -34,23 +36,19 @@ class SettingsScreen extends ConsumerWidget {
             children: [
               Text('Réglages', style: text.headlineMedium),
               const SizedBox(height: 16),
-              Panel(
+              _LinkPanel(
+                title: 'Mes habitudes',
+                subtitle: 'Ordre et archives',
                 onTap: () => context.push(Routes.manageHabits),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Mes habitudes', style: text.titleMedium),
-                          Text('Ordre et archives', style: text.bodySmall),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.chevron_right_rounded),
-                  ],
-                ),
               ),
+              if (ref.watch(cloudProvider) != null) ...[
+                const SizedBox(height: 12),
+                _LinkPanel(
+                  title: 'Compte',
+                  subtitle: syncLabel(ref.watch(syncProvider)),
+                  onTap: () => context.push(Routes.account),
+                ),
+              ],
               const SizedBox(height: 12),
               Panel(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -99,6 +97,40 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LinkPanel extends StatelessWidget {
+  const _LinkPanel({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Panel(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.titleMedium),
+                Text(subtitle, style: text.bodySmall),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
       ),
     );
   }

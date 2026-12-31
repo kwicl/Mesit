@@ -11,6 +11,8 @@ import 'package:mesit/data/habit_repository.dart';
 import 'package:mesit/domain/day.dart';
 import 'package:mesit/domain/feedback_kind.dart';
 import 'package:mesit/domain/reminder_plan.dart';
+import 'package:mesit/app/sync_controller.dart';
+import 'package:mesit/services/cloud.dart';
 import 'package:mesit/services/feedback_service.dart';
 import 'package:mesit/services/reminder_service.dart';
 
@@ -69,6 +71,7 @@ Future<TestApp> pumpApp(
   double textScale = 1,
   DateTime Function()? clock,
   bool seed = true,
+  Cloud? cloud,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -87,6 +90,7 @@ Future<TestApp> pumpApp(
         clockProvider.overrideWithValue(now),
         feedbackServiceProvider.overrideWithValue(feedback),
         reminderServiceProvider.overrideWithValue(reminders),
+        cloudProvider.overrideWithValue(cloud),
       ],
       child: const MesitApp(),
     ),
